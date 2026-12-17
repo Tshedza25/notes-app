@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head><title>Notes App</title></head>
+<body>
+<h1>My Notes</h1>
+<input type="text" id="noteInput" placeholder="Write a note...">
+<button onclick="saveNote()">Save</button>
+<ul id="notesList"></ul>
+
+<script>
+async function loadNotes(){
+  let res = await fetch("/notes");
+  let notes = await res.json();
+  let list = document.getElementById("notesList");
+  list.innerHTML = "";
+  notes.forEach(n => {
+    let li = document.createElement("li");
+    li.textContent = n.text + " - " + n.created_at;
+    list.appendChild(li);
+  });
+}
+async function saveNote(){
+  let text = document.getElementById("noteInput").value;
+  let res = await fetch("/notes", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text: text})
+  });
+  if(!res.ok){ alert("Note cannot be empty"); return; }
+  document.getElementById("noteInput").value = "";
+  loadNotes();
+}
+loadNotes();
+</script>
+</body>
+</html>
